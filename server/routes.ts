@@ -1,5 +1,4 @@
 import type { Express, Request, Response } from "express";
-import { createServer, type Server } from "http";
 import { z } from "zod";
 import {
   insertHabitSchema,
@@ -141,8 +140,8 @@ async function buildStacksView(
   return result;
 }
 
-export async function registerRoutes(app: Express): Promise<Server> {
-  // Public health check for Render (and quick local sanity checks).
+export function registerRoutes(app: Express): void {
+  // Public health check for the host (and quick local sanity checks).
   app.get("/healthz", (_req, res) => {
     res.status(200).send("ok");
   });
@@ -582,7 +581,4 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }),
   );
-
-  const httpServer = createServer(app);
-  return httpServer;
 }
