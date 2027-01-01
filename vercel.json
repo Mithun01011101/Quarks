@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "dist/public",
+  "regions": ["sin1"],
+  "functions": {
+    "api/index.js": { "includeFiles": "dist/app.html" }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
+}

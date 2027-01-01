@@ -31,7 +31,7 @@ npm run dev        # http://localhost:5000  (or double-click "Start Quarks.bat")
 ```
 
 - `npm run check` — TypeScript check
-- `npm test` — streak engine + sentence grammar suites
+- `npm test` — streak engine, sentence grammar + login gate suites
 - `npm run build` / `npm start` — production build / run
 - `npm run db:push` — push schema to Neon (load DATABASE_URL into the shell
   first; drizzle-kit doesn't read .env)
@@ -44,9 +44,26 @@ deployed app uses, so the PC and phone stay in sync.
 
 ## Deploying
 
-Push to `main` → Render auto-deploys via `render.yaml` (health check:
-`/healthz`). Secrets (`DATABASE_URL`, `APP_PASSWORD`) are set in the Render
-dashboard, never in git. The whole app sits behind one shared password when
-`APP_PASSWORD` is set; the gate stays off for local dev. In production the
-server refuses to start if either secret is missing, rather than silently
-running without a password or saving data to a file Render throws away.
+Push to `main` and both hosts redeploy from the same code. Each one reads its
+own settings file and starts its own entry point:
+
+| | Settings | Entry point | Build |
+|---|---|---|---|
+| Vercel | `vercel.json` | `api/index.js` → `server/vercel.ts` | `npm run build:vercel` |
+| Render | `render.yaml` | `server/index.ts` | `npm run build` |
+
+Everything else is shared through `server/app.ts`. Render is the old host, kept
+as a backup while Vercel is on trial; its free plan had started refusing to
+wake the app ("Too Many Requests").
+
+Secrets (`DATABASE_URL`, `APP_PASSWORD`, `SESSION_SECRET`) are set in each
+host's dashboard, never in git. On Vercel, set them for **Production** only, so
+preview builds of other branches can't touch the real data. The whole app sits
+behind one shared password when `APP_PASSWORD` is set; the gate stays off for
+local dev. In production the server refuses to start if `DATABASE_URL` or
+`APP_PASSWORD` is missing, rather than silently running without a password or
+saving data to a file the host throws away.
+
+On Vercel the scripts, styles and icons are public files, but the page and
+`/api` always go through the login gate. That relies on `build:vercel` moving
+`index.html` out of the public folder, so keep that step.
