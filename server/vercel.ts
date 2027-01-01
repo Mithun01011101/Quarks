@@ -9,6 +9,10 @@ import { createApp } from "./app";
 // this does not cover db.transaction(), which the app doesn't use.)
 neonConfig.poolQueryViaFetch = true;
 
+// createApp() only insists on the password and database in production. Never
+// rely on the host to say so: a missing password must stop the app, not open it.
+process.env.NODE_ENV ??= "production";
+
 const app = createApp();
 
 // Vercel serves the scripts, styles and icons itself. "npm run build:vercel"

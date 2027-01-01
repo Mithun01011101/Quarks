@@ -63,6 +63,10 @@ try {
   delete process.env.APP_PASSWORD;
   assert.throws(() => createApp(), /APP_PASSWORD is not set/);
 
+  // Vercel is always production, even if the host doesn't say so.
+  delete process.env.NODE_ENV;
+  await assert.rejects(import("../server/vercel"), /APP_PASSWORD is not set/);
+
   console.log("✓ login gate: all checks passed");
 } finally {
   server.close();
